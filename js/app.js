@@ -6,8 +6,9 @@ import * as ring from './ring.js';
 import * as vocals from './vocals.js';
 import * as curve from './curve.js';
 import * as saved from './saved.js';
+import * as desk from './desk.js';
 
-const views = { rta, ring, vocals, curve, saved };
+const views = { rta, ring, vocals, curve, desk, saved };
 let current = 'rta';
 
 for (const [name, mod] of Object.entries(views)) mod.init(document.getElementById(`view-${name}`));
@@ -67,7 +68,9 @@ requestPersist();
 const start = location.hash.slice(1);
 if (views[start] && start !== current) go(start); else views[current].show?.();
 
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+// No service worker inside the Android app: its files ship with the APK, and a cache would serve old ones after an update.
+const isNativeApp = !!window.Capacitor?.isNativePlatform?.();
+if (!isNativeApp && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   navigator.serviceWorker.register('sw.js').then((reg) => {
     reg.addEventListener('updatefound', () => {
       const w = reg.installing;
