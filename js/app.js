@@ -67,7 +67,7 @@ requestPersist();
 const start = location.hash.slice(1);
 if (views[start] && start !== current) go(start); else views[current].show?.();
 
-if ('serviceWorker' in navigator && location.protocol === 'https:') {
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   navigator.serviceWorker.register('sw.js').then((reg) => {
     reg.addEventListener('updatefound', () => {
       const w = reg.installing;
