@@ -57,15 +57,15 @@ audio.onChange(() => {
   micBtn.setAttribute('aria-pressed', String(audio.running));
   micBtn.querySelector('.label').textContent = audio.running ? 'Stop' : 'Mic';
   if (!audio.running) { micInfo.textContent = ''; return; }
-  const sr = `${Math.round(audio.sampleRate / 100) / 10} kHz`;
-  micInfo.textContent = audio.processingOff() ? `${sr} · processing off ✓` : `${sr} · ⚠ phone processing on`;
+  const sr = `${Math.round(audio.sampleRate / 100) / 10}k`;
+  micInfo.textContent = audio.processingOff() ? `${sr} · raw ✓` : `${sr} · ⚠ processed`;
   if (!audio.processingOff()) toast('This phone kept some voice processing on. Levels may pump.', 4000);
 });
 
 // ---- Start ----
 requestPersist();
 const start = location.hash.slice(1);
-if (views[start]) go(start); else views.rta.show?.();
+if (views[start] && start !== current) go(start); else views[current].show?.();
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').then((reg) => {
