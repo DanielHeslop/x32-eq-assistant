@@ -76,7 +76,7 @@ Not in this version. A later version could:
 - `npm test`: OSC encoding (checked byte for byte against the document's hex examples), the desk client against the mock X32, and the EQ matching.
 - `npm run e2e`: drives the Desk tab in Chromium against the mock. Needs a static server on port 8765.
 - `npm run mock`: runs the simulated X32 on UDP port 10023.
-- Android: `npm run android:sync`, then `cd android && ./gradlew assembleRelease`. Needs Node 24, JDK 21 and the Android SDK. GitHub Actions builds every push and publishes a Release for `v*` tags.
+- Android: `npm run android:sync`, then `cd android && ./gradlew assembleRelease`. Needs Node 24, JDK 21 and the Android SDK. GitHub Actions builds every push. The first build on `main` after the `version` in `package.json` changes publishes a Release `v<version>` with the APK (a `v*` tag also works).
 - The signing key `android/app/x32eq-public-update-key.jks` is **public on purpose**, so updates install over the old version. Only install APKs from this repository's Releases.
 - The web app is plain HTML, CSS and JavaScript with no build step. GitHub Pages serves the repo root.
 
