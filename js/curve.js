@@ -55,6 +55,7 @@ export function init(el) {
       h('button', { class: 'btn grow', onclick: resetFlat }, 'Reset flat')),
     h('details', { class: 'help' }, h('summary', {}, 'Notes on accuracy'),
       h('ul', {},
+        h('li', {}, 'Frequencies snap to the X32\'s 201 knob positions, so you may see 991 Hz rather than 1 kHz: that is the nearest value the desk can set.'),
         h('li', {}, 'Bells (PEQ), cuts and shelves follow the standard filter shapes the X32 uses. VEQ is drawn as a PEQ, so treat it as approximate.'),
         h('li', {}, 'Low cut is drawn at 12 dB/oct. If your desk shows a slope option, set the same here.'),
         h('li', {}, 'If your desk only offers shelves and cuts on the outer bands, keep LShv/LCut on band 1 and HShv/HCut on the last band.'))),
