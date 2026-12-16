@@ -1,0 +1,58 @@
+name: Android app
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write   # needed to create a Release on version tags
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install
+        run: npm ci
+
+      - name: Unit tests (OSC, desk client against mock X32, EQ matching)
+        run: npm test
+
+      - name: Copy web app into the Android project
+        run: npm run build:web && npx cap sync android
+
+      - name: Build signed APK
+        working-directory: android
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          if [ "$GITHUB_REF_TYPE" != "tag" ]; then VERSION="dev-${GITHUB_SHA::7}"; fi
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease -PversionCode=${{ github.run_number }} -PversionName="$VERSION"
+          cp app/build/outputs/apk/release/app-release.apk ../x32-eq-assistant.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: x32-eq-assistant-apk
+          path: x32-eq-assistant.apk
+
+      - name: Publish release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" x32-eq-assistant.apk \
+            --title "X32 EQ Assistant $GITHUB_REF_NAME" \
+            --notes-file docs/RELEASE-NOTES.md
