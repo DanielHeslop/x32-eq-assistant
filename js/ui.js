@@ -103,12 +103,12 @@ export function encoder(opts) {
 
 // Size a canvas for the device pixel ratio. Returns { ctx, w, h, dpr } in CSS pixels.
 export function fitCanvas(canvas, cssHeight) {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const w = canvas.clientWidth || canvas.parentElement.clientWidth;
   canvas.style.height = cssHeight + 'px';
   canvas.width = Math.round(w * dpr);
   canvas.height = Math.round(cssHeight * dpr);
-  const ctx = canvas.getContext('2d', { alpha: false });
+  const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   return { ctx, w, h: cssHeight, dpr };
 }
