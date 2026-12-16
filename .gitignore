@@ -1,0 +1,21 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+
+# Dependencies and build output (the app itself needs no build step)
+node_modules/
+dist/
+*.log
+
+# Local test files
+test-output/
+*.wav
+
+# Never commit secrets
+.env
+.env.*
+*.pem
+*.key
