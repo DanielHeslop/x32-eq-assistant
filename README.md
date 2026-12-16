@@ -15,7 +15,7 @@ Every suggestion uses X32 band types (LCut, LShv, PEQ, VEQ, HShv, HCut) and is r
 
 ## Open it on your phone
 
-1. In Chrome on your phone, open the GitHub Pages address: `https://<your-github-name>.github.io/x32-eq-assistant/`
+1. In Chrome on your phone, open **https://danielheslop.github.io/x32-eq-assistant/**
 2. Tap the ⋮ menu, then **Add to Home screen** (or **Install app**), then **Install**.
 3. Open it from the home screen. Tap **Mic** and allow the microphone when asked.
 
