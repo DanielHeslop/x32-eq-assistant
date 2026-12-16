@@ -13,7 +13,7 @@ const toLinf = (v, lo, hi) => (v - lo) / (hi - lo);
 // Generic voice long-term spectrum (deliberately not the app's target curves).
 function baseVoice(f, low) {
   const lowRoll = -24 * Math.max(0, Math.log2(low / f));          // below the voice
-  const hiRoll = -5.5 * Math.max(0, Math.log2(f / 500));          // speech falls above ~500 Hz
+  const hiRoll = -4 * Math.max(0, Math.log2(f / 500));            // speech falls above ~500 Hz
   const air = -8 * Math.max(0, Math.log2(f / 8000));
   return lowRoll + hiRoll + air;
 }
@@ -26,6 +26,25 @@ export const PROFILES = {
   3: { name: 'BV Anna', low: 180, issues: [] },                                     // already balanced
   4: { name: 'Headset', low: 120, issues: [[800, 5, 0.4], [5000, -5, 0.6]] },       // nasal, lacks clarity
 };
+
+// One RTA frame (100 dB values) for a channel profile; postResp = EQ response if post-EQ.
+export function voiceFrame(prof, singing, postResp, jitter = 6) {
+  const db = new Float32Array(100);
+  for (let i = 0; i < 100; i++) {
+    const f = RTA_FREQS[i];
+    let v;
+    if (singing && prof) {
+      v = -20 + baseVoice(f, prof.low);
+      for (const [fc, g, oct] of prof.issues) v += bump(f, fc, g, oct);
+      if (postResp) v += postResp[i];
+      v += (Math.random() - 0.5) * jitter;
+    } else {
+      v = -95 + (Math.random() - 0.5) * 4;
+    }
+    db[i] = Math.max(-128, Math.min(-0.01, v));
+  }
+  return db;
+}
 
 export function createMock({ port = 10023, host = '127.0.0.1', firmware = '4.06' } = {}) {
   const sock = dgram.createSocket('udp4');
@@ -112,26 +131,13 @@ export function createMock({ port = 10023, host = '127.0.0.1', firmware = '4.06'
     const prof = PROFILES[ch];
     // Phrases: 3.5 s singing, 1 s breath (near-silence), so the app's voice gate gets tested.
     const singing = prof && (ms % 4500) < 3500;
-    const db = new Float32Array(100);
     let post = null;
     if (prof && state.prefs.pos === 1) {
       const e = state.eq[ch];
       const types = ['LCut', 'LShv', 'PEQ', 'VEQ', 'HShv', 'HCut'];
       post = response({ hpf: null, bands: e.bands.map((b) => ({ on: !!e.on, type: types[b.type], f: b.f, g: b.g, q: b.q })) }, RTA_FREQS).total;
     }
-    for (let i = 0; i < 100; i++) {
-      const f = RTA_FREQS[i];
-      let v;
-      if (singing) {
-        v = -20 + baseVoice(f, prof.low);
-        for (const [fc, g, oct] of prof.issues) v += bump(f, fc, g, oct);
-        if (post) v += post[i];
-        v += (Math.random() - 0.5) * 6;          // frame-to-frame variation
-      } else {
-        v = -95 + (Math.random() - 0.5) * 4;     // noise floor
-      }
-      db[i] = Math.max(-128, Math.min(-0.01, v));
-    }
+    const db = voiceFrame(prof, singing, post);
     // Blob: [count: int32 LE = 50][100 × int16 LE = dB × 256]
     const out = new Uint8Array(4 + 200);
     const dv = new DataView(out.buffer);
