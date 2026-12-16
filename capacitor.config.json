@@ -1,0 +1,9 @@
+{
+  "appId": "io.github.danielheslop.x32eq",
+  "appName": "X32 EQ",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#0b0d10"
+  }
+}

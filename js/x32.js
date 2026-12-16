@@ -71,10 +71,19 @@ const pad2 = (n) => String(n).padStart(2, '0');
 // ---------- Transports ----------
 // A transport: { open(host, port) → Promise<{ boundToWifi }>, send(Uint8Array), close(), onPacket(fn) }
 
-function nativeTransport() {
-  const cap = window.Capacitor;
+let pluginCache = null;
+// The Android app's native plugin (null in a browser).
+export function nativePlugin() {
+  const cap = typeof window !== 'undefined' ? window.Capacitor : null;
   if (!cap?.isNativePlatform?.() || !cap.registerPlugin) return null;
-  const plugin = cap.registerPlugin('X32Udp');
+  return (pluginCache ||= cap.registerPlugin('X32Udp'));
+}
+// Keep the screen on (Android app). Browsers use the Wake Lock API in audio.js instead.
+export function keepAwake(on) { nativePlugin()?.keepAwake({ on }).catch?.(() => {}); }
+
+function nativeTransport() {
+  const plugin = nativePlugin();
+  if (!plugin) return null;
   let handler = () => {}, sub = null;
   return {
     kind: 'native',

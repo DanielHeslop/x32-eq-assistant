@@ -1,4 +1,5 @@
 // Shared microphone + FFT engine used by the RTA and the feedback finder.
+import { keepAwake } from './x32.js';
 
 const FFT_SIZE = 8192; // ≈5.9 Hz per bin at 48 kHz, ≈170 ms window
 
@@ -77,10 +78,12 @@ class AudioEngine {
     this.ctx = this.analyser = this.stream = null;
     this.wakeLock?.release().catch(() => {});
     this.wakeLock = null;
+    keepAwake(false);
     this.emit();
   }
 
   async lockScreen() {
+    keepAwake(true); // Android app
     try {
       if ('wakeLock' in navigator && !this.wakeLock) {
         this.wakeLock = await navigator.wakeLock.request('screen');

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">X32 EQ</string>
+    <string name="title_activity_main">X32 EQ</string>
+    <string name="package_name">io.github.danielheslop.x32eq</string>
+    <string name="custom_url_scheme">io.github.danielheslop.x32eq</string>
+</resources>

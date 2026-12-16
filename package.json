@@ -6,6 +6,19 @@
   "type": "module",
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "mock": "node test/mock-x32.mjs"
+    "mock": "node test/mock-x32.mjs",
+    "build:web": "node scripts/build-web.mjs",
+    "android:sync": "npm run build:web && cap sync android",
+    "e2e": "node test/desk.e2e.mjs"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.0",
+    "@capacitor/core": "9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.0"
   }
 }

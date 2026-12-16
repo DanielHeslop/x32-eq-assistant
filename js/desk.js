@@ -1,6 +1,6 @@
 // Desk Listen: read the X32's own RTA for a vocal channel and suggest EQ from it.
 // READ-ONLY: the only thing ever written to the desk is the RTA source, after the user confirms.
-import { X32Client, getTransport, rtaSourceForChannel, describeRtaSource, describeStatSource, RTA_FREQS } from './x32.js';
+import { X32Client, getTransport, keepAwake, rtaSourceForChannel, describeRtaSource, describeStatSource, RTA_FREQS } from './x32.js';
 import { ListenAverager, suggest, VOICE_TYPES } from './match.js';
 import * as eq from './eq.js';
 import { state, save, saveProfile } from './store.js';
@@ -30,7 +30,7 @@ const chLabel = (ch) => `Ch ${pad2(ch)}${names[ch - 1]?.name ? ` · ${names[ch -
 // ---------- Lifecycle ----------
 export function init(el) { root = el; render(); }
 export function show() { visible = true; render(); startLive(); }
-export function hide() { visible = false; cancelAnimationFrame(raf); if (!listening) client?.stopRta(); }
+export function hide() { visible = false; cancelAnimationFrame(raf); if (!listening) { client?.stopRta(); keepAwake(false); } }
 
 function render() {
   if (!root) return;
@@ -114,6 +114,7 @@ async function disconnect() {
   }
   cancelListen();
   await client.disconnect();
+  keepAwake(false);
   client = null; info = null; prefs = null;
   render();
 }
@@ -189,6 +190,7 @@ function liveCard() {
 function startLive() {
   if (!connected() || !visible) return;
   client.startRta(onFrame);
+  keepAwake(true);
   cancelAnimationFrame(raf);
   let last = performance.now();
   const loop = (t) => {
