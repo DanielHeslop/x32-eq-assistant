@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0d10">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="EQ assistant for mixing live vocals on a Behringer X32">
+  <title>X32 EQ Assistant</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="top">
+    <h1>X32 EQ</h1>
+    <span id="micInfo" class="mic-info" aria-live="polite"></span>
+    <button id="micBtn" class="mic-btn" type="button" aria-pressed="false">
+      <span class="dot" aria-hidden="true"></span><span class="label">Mic</span>
+    </button>
+  </header>
+
+  <main>
+    <section id="view-rta" class="view" aria-label="Analyser"></section>
+    <section id="view-ring" class="view" aria-label="Ring-out" hidden></section>
+    <section id="view-vocals" class="view" aria-label="Vocals" hidden></section>
+    <section id="view-curve" class="view" aria-label="EQ curve" hidden></section>
+    <section id="view-saved" class="view" aria-label="Saved" hidden></section>
+  </main>
+
+  <nav class="tabs" aria-label="Sections">
+    <button data-view="rta" class="on"><svg viewBox="0 0 24 24"><path d="M3 20h2V10H3zm4 0h2V4H7zm4 0h2v-8h-2zm4 0h2V7h-2zm4 0h2v-5h-2z"/></svg>RTA</button>
+    <button data-view="ring"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3v1h16v-1l-2-3V9a6 6 0 0 0-6-6zm0 19a2.5 2.5 0 0 0 2.4-2h-4.8A2.5 2.5 0 0 0 12 22z"/></svg>Ring-out</button>
+    <button data-view="vocals"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg>Vocals</button>
+    <button data-view="curve"><svg viewBox="0 0 24 24"><path d="M2 14c3 0 4-7 7-7s3 10 6 10 4-6 7-6" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>Curve</button>
+    <button data-view="saved"><svg viewBox="0 0 24 24"><path d="M6 2h12a1 1 0 0 1 1 1v19l-7-4-7 4V3a1 1 0 0 1 1-1z"/></svg>Saved</button>
+  </nav>
+
+  <dialog id="micDialog" class="sheet">
+    <h2>Microphone access</h2>
+    <p>The analyser and feedback finder listen through your phone's mic. Nothing is recorded, saved or sent anywhere.</p>
+    <p>Android's voice processing (echo cancelling, noise suppression and auto gain) is switched off so you see true levels.</p>
+    <p class="muted">Chrome will ask next. Tap <b>Allow</b> (or <b>While using the app</b>).</p>
+    <div class="row end">
+      <button class="btn ghost" value="cancel" formmethod="dialog" onclick="this.closest('dialog').close('cancel')">Not now</button>
+      <button class="btn primary" id="micAllow">Use microphone</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
